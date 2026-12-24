@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6d28d9">
+  <title>acsesuar_tjk__ — аксессуарҳои муосир</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Меню">☰</button>
+    <a class="brand" href="#" data-route="home" aria-label="acsesuar_tjk__">
+      <span class="brand-mark">A</span>
+      <span>acsesuar<em>_tjk__</em></span>
+    </a>
+    <form class="search" id="searchForm">
+      <input id="searchInput" type="search" placeholder="Ҷустуҷӯи маҳсулот..." aria-label="Ҷустуҷӯ">
+      <button type="submit" aria-label="Ҷустуҷӯ">⌕</button>
+    </form>
+    <nav class="header-actions">
+      <button class="icon-btn" id="langBtn" title="Забон">TJ</button>
+      <button class="icon-btn" id="chatBtn" title="Чат">♡ <span class="dot"></span></button>
+      <button class="icon-btn" id="cartBtn" title="Сабад">🛒 <b id="cartCount">0</b></button>
+      <button class="icon-btn" id="accountBtn" title="Ҳисоб">◎</button>
+      <button class="icon-btn" id="adminBtn" title="Панели админ">👤</button>
+    </nav>
+  </header>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><strong>Меню</strong><button id="drawerClose">×</button></div>
+    <div id="categoryList"></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main id="app"></main>
+  <div id="toast" role="status"></div>
+
+  <dialog id="cartDialog">
+    <div class="dialog-head"><h2>Сабади харид</h2><button data-close="cartDialog">×</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-footer">
+      <div><span>Ҷамъ:</span><strong id="cartTotal">0 TJS</strong></div>
+      <button class="btn primary" id="checkoutBtn">Давом додан</button>
+    </div>
+  </dialog>
+
+  <dialog id="chatDialog">
+    <div class="dialog-head"><h2>Чат бо менеҷер</h2><button data-close="chatDialog">×</button></div>
+    <form id="chatForm" class="form">
+      <input name="name" placeholder="Номи шумо" required>
+      <input name="phone" placeholder="Рақами телефон" required>
+      <textarea name="message" placeholder="Паём ё суоли шумо" required></textarea>
+      <button class="btn primary" type="submit">Фиристодан</button>
+    </form>
+  </dialog>
+
+  <dialog id="accountDialog" class="account-dialog">
+    <div class="dialog-head"><h2>Ҳисоби шахсӣ</h2><button data-close="accountDialog">×</button></div>
+    <div class="auth-tabs"><button class="active" data-auth-tab="register">Сабти ном</button><button data-auth-tab="login">Воридшавӣ</button></div>
+    <form id="customerRegister" class="form auth-form">
+      <input name="name" placeholder="Ному насаб" minlength="2" required>
+      <input name="phone" placeholder="Рақами телефон" required>
+      <input name="password" type="password" placeholder="Парол (ҳадди ақал 8 аломат)" minlength="8" required>
+      <button class="btn primary" type="submit">Сабти ном ва ворид шудан</button>
+    </form>
+    <form id="customerLogin" class="form auth-form" hidden>
+      <input name="phone" placeholder="Рақами телефон" required>
+      <input name="password" type="password" placeholder="Парол" required>
+      <button class="btn primary" type="submit">Ворид шудан</button>
+    </form>
+  </dialog>
+
+  <dialog id="adminDialog" class="admin-dialog">
+    <div class="dialog-head"><h2>Воридшавӣ ба админ</h2><button data-close="adminDialog">×</button></div>
+    <form id="adminLogin" class="form">
+      <input name="phone" inputmode="numeric" autocomplete="username" placeholder="Рақами телефон" required>
+      <div class="password-field"><input name="code" type="password" autocomplete="current-password" placeholder="Коди аввалагӣ ё парол" required><button type="button" class="password-toggle" id="adminCodeToggle">Нишон додан</button></div>
+      <input name="totp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Коди 6-рақамаи 2FA (агар фаъол бошад)">
+      <div class="form-error" id="adminLoginError"></div>
+      <button class="btn primary auth-submit" type="submit">Ворид шудан</button>
+    </form>
+  </dialog>
+
+  <dialog id="adminResetDialog">
+    <div class="dialog-head"><h2>Ивази пароли аввалин</h2><button data-close="adminResetDialog">×</button></div>
+    <form id="adminResetForm" class="form">
+      <input name="password" type="password" minlength="12" placeholder="Пароли нав (ҳадди ақал 12 аломат)" required>
+      <input name="confirm" type="password" minlength="12" placeholder="Пароли навро такрор кунед" required>
+      <button class="btn primary" type="submit">Паролро иваз кардан</button>
+    </form>
+  </dialog>
+
+  <dialog id="admin2faDialog">
+    <div class="dialog-head"><h2>Танзими 2FA</h2><button data-close="admin2faDialog">×</button></div>
+    <div class="form">
+      <p>Барномаи Google Authenticator ё Microsoft Authenticator-ро кушоед ва secret-и зер ё линкро илова кунед.</p>
+      <input id="totpSecret" readonly aria-label="Secret-и 2FA">
+      <a id="totpLink" class="btn blue" target="_blank" rel="noopener">Кушодани линк барои Authenticator</a>
+      <input id="totpCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6 рақами ҷорӣ аз барнома">
+      <button class="btn primary" id="enable2fa">Фаъол кардани 2FA</button>
+    </div>
+  </dialog>
+
+  <script src="/app-v2.js" type="module"></script>
+</body>
+</html>
