@@ -32,8 +32,8 @@ function toast(message) {
 async function api(path, options = {}) {
   const headers = { "Accept":"application/json", ...(options.headers || {}) };
   if (options.body) headers["Content-Type"] = "application/json";
-  if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
-  if (customerToken) headers.Authorization = `Bearer ${customerToken}`;
+  const token = /^\/api\/(auth\/)?admin\//.test(path) ? adminToken : customerToken;
+  if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(path, { ...options, headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Хатогӣ");
@@ -145,8 +145,18 @@ async function submitCustomerLogin(event) {
     localStorage.setItem("acsesuar_customer",JSON.stringify(customer));
     toast("Хуш омадед");
     homeView();
-  } catch(error) { errorBox.textContent = error.message; }
+  } catch(error) { if (!(await enterAsAdmin(values))) errorBox.textContent = error.message; }
   finally { submit.disabled=false; submit.textContent="Ворид шудан"; }
+}
+
+// Админ метавонад аз шакли воридшавии муштарӣ низ ворид шавад.
+async function enterAsAdmin({ phone, password }) {
+  try {
+    const data = await api("/api/auth/admin/login",{method:"POST",body:JSON.stringify({ phone, code: password })});
+    adminToken=data.token; adminInfo=data; sessionStorage.setItem("acsesuar_admin_token",adminToken); sessionStorage.setItem("acsesuar_admin_info",JSON.stringify(adminInfo));
+    if (data.mustReset) $("#adminResetDialog").showModal(); else adminView();
+    return true;
+  } catch { return false; }
 }
 
 function productCard(p) {
@@ -474,7 +484,10 @@ $("#customerLogin").onsubmit = async event => {
     localStorage.setItem("acsesuar_customer_token",customerToken);
     localStorage.setItem("acsesuar_customer",JSON.stringify(customer));
     $("#accountDialog").close(); toast("Хуш омадед"); homeView();
-  } catch(error) { toast(error.message); }
+  } catch(error) {
+    if (await enterAsAdmin(Object.fromEntries(new FormData($("#customerLogin"))))) $("#accountDialog").close();
+    else toast(error.message);
+  }
 };
 
 $("#menuBtn").onclick = () => { $("#drawer").classList.add("open"); $("#overlay").classList.add("open"); };
