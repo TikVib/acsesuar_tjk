@@ -246,7 +246,7 @@ function sendStatic(req, res, pathname) {
   fs.readFile(resolved, (err, data) => {
     if (err) { fs.readFile(path.join(publicDir, "index.html"), (e, fallback) => e ? json(res, 404, { error: "Not found" }) : res.end(fallback)); return; }
     const ext = path.extname(resolved);
-    const type = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" }[ext] || "application/octet-stream";
+    const type = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp" }[ext] || "application/octet-stream";
     res.writeHead(200, { "Content-Type": type, "Cache-Control": ext === ".html" || ext === ".js" ? "no-cache" : "public, max-age=3600" });
     res.end(data);
   });
@@ -258,7 +258,7 @@ const server = http.createServer(async (req, res) => {
 
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("X-Frame-Options", "DENY");
+  if (!process.env.ALLOW_FRAMING) res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'");
 
   if (!["GET", "HEAD", "POST", "PUT", "DELETE"].includes(req.method)) { json(res, 405, { error: "Method not allowed" }); return; }
@@ -577,4 +577,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-server.listen(port, "127.0.0.1", () => console.log(`acsesuar_tjk__ http://127.0.0.1:${port}`));
+const host = process.env.HOST || (process.env.RAILWAY_ENVIRONMENT_ID ? "0.0.0.0" : "127.0.0.1");
+server.listen(port, host, () => console.log(`acsesuar_tjk__ http://${host}:${port}`));
