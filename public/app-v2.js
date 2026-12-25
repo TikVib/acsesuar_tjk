@@ -56,6 +56,7 @@ async function loadCatalog() {
 
 function authWelcomeView() {
   app.innerHTML = `<section class="auth-welcome">
+    <img class="welcome-logo" src="/assets/logo.webp" alt="acsesuar_tjk__">
     <span class="eyebrow">Хуш омадед</span>
     <h1>Ба acsesuar_tjk__ хуш омадед</h1>
     <p>Барои шурӯъ кардани харид, рӯйдодҳо ва пайгирии фармоишҳо аввал сабти ном кунед ё ворид шавед.</p>
@@ -72,7 +73,7 @@ function authPageView(mode) {
   const isRegister = mode === "register";
   app.innerHTML = `<section class="auth-page">
     <div class="auth-card">
-      <a class="brand auth-brand" href="#" data-route="home"><span class="brand-mark">A</span><span>acsesuar<em>_tjk__</em></span></a>
+      <a class="brand auth-brand" href="#" data-route="home"><img class="auth-logo" src="/assets/logo.webp" alt=""><span>acsesuar<em>_tjk__</em></span></a>
       <h1>${isRegister ? "Сабти номи муштарӣ" : "Воридшавӣ"}</h1>
       <p>${isRegister ? "Маълумоти худро ворид карда, ҳисоби худро эҷод кунед." : "Барои идомаи харид ба ҳисоби худ ворид шавед."}</p>
       <form id="${isRegister ? "customerRegisterPage" : "customerLoginPage"}" class="form auth-form-page" novalidate>
